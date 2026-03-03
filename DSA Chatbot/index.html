@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DSA Instructor Chatbot</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Fira+Code&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .chat-container {
+      width: 100%;
+      max-width: 800px;
+      background: #1e1e2f;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      background: #2a2a40;
+      padding: 20px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 22px;
+      border-bottom: 2px solid #444;
+    }
+
+    .chat-box {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      background: #12121c;
+    }
+
+    .chat-message {
+      margin: 12px 0;
+      padding: 14px;
+      border-radius: 10px;
+      line-height: 1.5;
+      max-width: 80%;
+      word-wrap: break-word;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .user {
+      background: #2a5298;
+      align-self: flex-end;
+      text-align: right;
+    }
+
+    .ai {
+      background: #333;
+      align-self: flex-start;
+      text-align: left;
+      font-family: 'Fira Code', monospace; /* AI responses look like instructor notes */
+    }
+
+    .chat-input {
+      display: flex;
+      border-top: 1px solid #444;
+      background: #2a2a40;
+    }
+
+    .chat-input input {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      background: #12121c;
+      color: #fff;
+    }
+
+    .chat-input button {
+      background: #2a5298;
+      border: none;
+      color: #fff;
+      padding: 14px 24px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.3s ease;
+    }
+
+    .chat-input button:hover {
+      background: #1e3c72;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .chat-container {
+        max-width: 100%;
+        height: 90vh;
+      }
+      .chat-header {
+        font-size: 18px;
+      }
+      .chat-input input {
+        font-size: 14px;
+      }
+      .chat-input button {
+        font-size: 14px;
+        padding: 10px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .chat-container {
+        height: 100vh;
+        border-radius: 0;
+      }
+      .chat-header {
+        font-size: 16px;
+      }
+      .chat-message {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">📘 DSA Instructor Chatbot</div>
+    <div class="chat-box" id="chat-box"></div>
+    <div class="chat-input">
+      <input type="text" id="user-input" placeholder="Ask your DSA question...">
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    async function sendMessage() {
+      const input = document.getElementById("user-input");
+      const message = input.value.trim();
+      if (!message) return;
+
+      const chatBox = document.getElementById("chat-box");
+      chatBox.innerHTML += `<div class="chat-message user">👨‍🎓 You: ${message}</div>`;
+      input.value = "";
+
+      // Call backend
+      const response = await fetch("http://localhost:3000/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message })
+      });
+
+      const data = await response.json();
+      chatBox.innerHTML += `<div class="chat-message ai">📘 Instructor: ${data.reply}</div>`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+  </script>
+</body>
+</html>
